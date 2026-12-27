@@ -13,7 +13,15 @@ import { useApp } from '../context/AppContext.jsx';
 import { deleteShelfBatch, saveShelfBatch, syncShelfWithServer } from '../utils/offlineDb.js';
 
 export default function ShelfMonitorPage() {
-  const { shelfBatches, handleRecheckShelves, refreshLocalState, isEffectiveOffline, t } = useApp();
+  const {
+    shelfBatches,
+    handleRecheckShelves,
+    handleLoadDemoWorkspace,
+    refreshLocalState,
+    isEffectiveOffline,
+    isSyncing,
+    t,
+  } = useApp();
 
   const [filter, setFilter] = useState('ALL');
   const [recheckSummary, setRecheckSummary] = useState(null);
@@ -264,9 +272,19 @@ export default function ShelfMonitorPage() {
       {/* Shelf Inventory Table */}
       <div className="rounded-xl bg-white border border-slate-200 overflow-x-auto">
         {filtered.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500 space-y-2">
+          <div className="p-8 text-center text-sm text-slate-500 space-y-3">
             <Archive className="w-8 h-8 mx-auto text-slate-300" />
             <p>No pharmacy shelf batches saved in this view.</p>
+            {shelfBatches.length === 0 && (
+              <button
+                type="button"
+                disabled={isSyncing || isEffectiveOffline}
+                onClick={handleLoadDemoWorkspace}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium disabled:opacity-50"
+              >
+                <span>Load Sample Pharmacy Stock (A1–D1) to Test Recheck</span>
+              </button>
+            )}
           </div>
         ) : (
           <table className="w-full text-left border-collapse text-sm">
