@@ -30,10 +30,7 @@ export default function BenchmarkPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">{t('navBenchmark')}</h1>
-        <p className="text-sm text-slate-600">
-          Evaluates how often each verification method misses a listed batch (Miss Rate / False Negative) at a
-          stated False-Alarm Rate, and compares Read-then-Fuzzy vs Closed-Set Multi-Field verification.
-        </p>
+        <p className="text-sm text-slate-600">{t('benchmarkSubtitle')}</p>
       </div>
 
       {!datasetStatus.hasDataset ? (

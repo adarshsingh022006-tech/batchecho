@@ -78,9 +78,13 @@ export default function AdminPanelPage() {
 
     try {
       if (file.name.toLowerCase().endsWith('.pdf')) {
-        const parsed = await parseCdscoPdfFile(file);
+        const parsed = await parseCdscoPdfFile(file, (msg) =>
+          setStatusMsg({ type: 'warning', text: msg })
+        );
         setPdfRawPreview(parsed.rawText.slice(0, 1500));
-        setSourceSummary(`PDF Import: ${file.name} (${parsed.pageCount} page(s))`);
+        setSourceSummary(
+          `PDF Import${parsed.usedOcrFallback ? ' (OCR Fallback)' : ''}: ${file.name} (${parsed.pageCount} page(s))`
+        );
         if (parsed.candidateRecords.length === 0) {
           setStatusMsg({
             type: 'warning',

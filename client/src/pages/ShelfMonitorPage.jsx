@@ -20,6 +20,7 @@ export default function ShelfMonitorPage() {
     refreshLocalState,
     isEffectiveOffline,
     isSyncing,
+    workerProfile,
     t,
   } = useApp();
 
@@ -78,8 +79,10 @@ export default function ShelfMonitorPage() {
       'Source Document',
       'Dataset Version',
       'Last Checked At',
+      'Checked By',
     ];
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const checkedByLabel = `${workerProfile.workerId} (${workerProfile.role} - ${workerProfile.facilityName})`;
     const rows = shelfBatches.map((b) =>
       [
         b.shelfLocation,
@@ -93,6 +96,7 @@ export default function ShelfMonitorPage() {
         b.matchedAlertSource,
         b.lastCheckedDatasetVersion,
         b.lastCheckedAt,
+        checkedByLabel,
       ]
         .map(esc)
         .join(',')

@@ -35,6 +35,7 @@ export default function Layout() {
     syncBanner,
     setSyncBanner,
     shelfBatches,
+    workerProfile,
   } = useApp();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -195,7 +196,9 @@ export default function Layout() {
 
           <div className="mt-6 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
             <div className="font-semibold text-slate-800">INCURSION 2027 · FH-2</div>
-            <div className="text-slate-600">Team Chulbule Coders</div>
+            <div className="text-slate-600">
+              Active: <span className="font-mono-code font-semibold">{workerProfile.workerId}</span> ({workerProfile.role})
+            </div>
             <div className="text-slate-500 leading-relaxed">
               Offline verification runs locally on IndexedDB. Sync when online to update CDSCO NSQ records.
             </div>

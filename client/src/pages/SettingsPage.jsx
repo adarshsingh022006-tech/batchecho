@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Globe, HardDrive, Trash2, Volume2, WifiOff } from 'lucide-react';
+import { Globe, HardDrive, Trash2, UserCheck, Volume2, WifiOff } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { LANGUAGES } from '../utils/i18n.js';
 import { isSpeechSupported, speakText } from '../utils/speech.js';
@@ -11,6 +11,8 @@ export default function SettingsPage() {
     t,
     voiceAutoAnnounce,
     setVoiceAutoAnnounce,
+    workerProfile,
+    setWorkerProfile,
     simulatedOffline,
     setSimulatedOffline,
     datasetStatus,
@@ -19,6 +21,15 @@ export default function SettingsPage() {
   } = useApp();
 
   const [thresholdInput, setThresholdInput] = useState(datasetStatus.thresholdDays || 30);
+  const [workerForm, setWorkerForm] = useState(workerProfile);
+  const [workerSaved, setWorkerSaved] = useState(false);
+
+  const handleSaveWorker = async (e) => {
+    e.preventDefault();
+    await setWorkerProfile(workerForm);
+    setWorkerSaved(true);
+    setTimeout(() => setWorkerSaved(false), 2500);
+  };
 
   const handleSaveThreshold = async (e) => {
     e.preventDefault();
@@ -89,6 +100,56 @@ export default function SettingsPage() {
             <span>Test Voice ({lang.toUpperCase()})</span>
           </button>
         </div>
+      </section>
+
+      {/* ASHA / Pharmacist Worker Profile (Zero-Password Audit Stamp) */}
+      <section className="rounded-xl bg-white border border-slate-200 p-5 space-y-4">
+        <div className="flex items-center gap-2 font-semibold text-slate-900">
+          <UserCheck className="w-4 h-4 text-blue-600" />
+          <span>Worker / ASHA / Pharmacist Profile (Audit Stamp)</span>
+        </div>
+        <form onSubmit={handleSaveWorker} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Worker ID</label>
+            <input
+              type="text"
+              value={workerForm.workerId}
+              onChange={(e) => setWorkerForm({ ...workerForm, workerId: e.target.value })}
+              placeholder="e.g. ASHA-MH-104"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono-code text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Role</label>
+            <select
+              value={workerForm.role}
+              onChange={(e) => setWorkerForm({ ...workerForm, role: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+            >
+              <option value="Pharmacist">Pharmacist</option>
+              <option value="ASHA Worker">ASHA Worker</option>
+              <option value="PHC Medical Officer">PHC Medical Officer</option>
+            </select>
+          </div>
+          <div className="flex gap-2">
+            <div className="flex-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Clinic / Pharmacy</label>
+              <input
+                type="text"
+                value={workerForm.facilityName}
+                onChange={(e) => setWorkerForm({ ...workerForm, facilityName: e.target.value })}
+                placeholder="PHC / Pharmacy"
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold h-[38px]"
+            >
+              {workerSaved ? 'Saved' : 'Save'}
+            </button>
+          </div>
+        </form>
       </section>
 
       {/* Offline & Dataset Freshness */}

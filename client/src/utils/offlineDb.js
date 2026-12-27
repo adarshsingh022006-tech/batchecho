@@ -443,6 +443,7 @@ export async function verifyBatchOffline(query, channel = 'manual') {
     matchedBatch: result.exactMatches[0]?.record?.batchNumber || result.nearMatches[0]?.record?.batchNumber || '',
     datasetVersion: status.datasetVersion,
     channel,
+    checkedBy: query.checkedBy || '',
   });
 
   return fullResult;

@@ -89,7 +89,7 @@ export function mergeMultiLineTableRows(visualRows = []) {
   return merged;
 }
 
-export async function parseCdscoPdfFile(file) {
+export async function parseCdscoPdfFile(file, onStatus) {
   const buffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
   const pageTextLines = [];
@@ -105,13 +105,53 @@ export async function parseCdscoPdfFile(file) {
     }
   }
 
+  let fullText = pageTextLines.join('\n');
+  let usedOcrFallback = false;
+
+  // Scanned image-only PDF fallback: render up to 3 pages to canvas and run offline Tesseract OCR
+  if (fullText.trim().length < 25 && typeof document !== 'undefined') {
+    usedOcrFallback = true;
+    onStatus?.('Scanned PDF detected (no text layer). Running offline OCR fallback...');
+    const Tesseract = (await import('tesseract.js')).default;
+    const worker = await Tesseract.createWorker('eng', 1, {
+      workerPath: '/tesseract/worker.min.js',
+      corePath: '/tesseract/',
+      langPath: '/tesseract',
+    });
+
+    const ocrTexts = [];
+    const maxPages = Math.min(pdf.numPages, 3);
+    for (let pageNum = 1; pageNum <= maxPages; pageNum++) {
+      onStatus?.(`Running OCR on scanned PDF page ${pageNum}/${maxPages}...`);
+      const page = await pdf.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 1.8 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      const { data } = await worker.recognize(canvas);
+      if (data?.text) ocrTexts.push(data.text);
+    }
+    await worker.terminate();
+
+    fullText = ocrTexts.join('\n');
+    const ocrCandidateRecords = extractStructuredAlertsFromText(fullText, file.name);
+    return {
+      pageCount: pdf.numPages,
+      rawText: fullText,
+      candidateRecords: ocrCandidateRecords,
+      usedOcrFallback,
+    };
+  }
+
   const mergedRows = mergeMultiLineTableRows(rawVisualRows);
   const candidateRecords = extractStructuredAlertsFromRows(mergedRows, file.name);
 
   return {
     pageCount: pdf.numPages,
-    rawText: pageTextLines.join('\n'),
+    rawText: fullText,
     candidateRecords,
+    usedOcrFallback,
   };
 }
 

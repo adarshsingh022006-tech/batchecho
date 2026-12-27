@@ -20,6 +20,11 @@ const AppContext = createContext(null);
 export function AppProvider({ children }) {
   const [lang, setLangState] = useState('en');
   const [voiceAutoAnnounce, setVoiceAutoAnnounceState] = useState(true);
+  const [workerProfile, setWorkerProfileState] = useState({
+    workerId: 'PHARM-01',
+    role: 'Pharmacist',
+    facilityName: 'Community Counter',
+  });
   const [isBrowserOnline, setIsBrowserOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
@@ -48,13 +53,14 @@ export function AppProvider({ children }) {
   const t = useMemo(() => createTranslator(lang), [lang]);
 
   const refreshLocalState = useCallback(async () => {
-    const [status, localAlerts, shelves, hist, savedLang, savedVoice] = await Promise.all([
+    const [status, localAlerts, shelves, hist, savedLang, savedVoice, savedWorker] = await Promise.all([
       getDatasetStatus(),
       getAllLocalAlerts(),
       getShelfBatches(),
       getVerificationHistory(30),
       getMeta('language', 'en'),
       getMeta('voiceAutoAnnounce', true),
+      getMeta('workerProfile', null),
     ]);
     setDatasetStatus(status);
     setAlerts(localAlerts);
@@ -62,6 +68,7 @@ export function AppProvider({ children }) {
     setHistory(hist);
     if (savedLang) setLangState(savedLang);
     if (typeof savedVoice === 'boolean') setVoiceAutoAnnounceState(savedVoice);
+    if (savedWorker) setWorkerProfileState(savedWorker);
     setReady(true);
   }, []);
 
@@ -88,6 +95,16 @@ export function AppProvider({ children }) {
   const setVoiceAutoAnnounce = useCallback(async (enabled) => {
     setVoiceAutoAnnounceState(enabled);
     await setMeta('voiceAutoAnnounce', enabled);
+  }, []);
+
+  const setWorkerProfile = useCallback(async (profile) => {
+    const cleaned = {
+      workerId: String(profile?.workerId || 'PHARM-01').trim(),
+      role: String(profile?.role || 'Pharmacist').trim(),
+      facilityName: String(profile?.facilityName || 'Community Counter').trim(),
+    };
+    setWorkerProfileState(cleaned);
+    await setMeta('workerProfile', cleaned);
   }, []);
 
   const setOutdatedThresholdDays = useCallback(
@@ -126,7 +143,8 @@ export function AppProvider({ children }) {
 
   const runVerification = useCallback(
     async (query, channel = 'manual') => {
-      const result = await verifyBatchOffline(query, channel);
+      const checkedBy = `${workerProfile.workerId} (${workerProfile.role})`;
+      const result = await verifyBatchOffline({ ...query, checkedBy }, channel);
       setLastResult(result);
       await refreshLocalState();
       if (!result.error && voiceAutoAnnounce) {
@@ -135,7 +153,7 @@ export function AppProvider({ children }) {
       }
       return result;
     },
-    [lang, refreshLocalState, t, voiceAutoAnnounce]
+    [lang, refreshLocalState, t, voiceAutoAnnounce, workerProfile]
   );
 
   const handleRecheckShelves = useCallback(async () => {
@@ -186,6 +204,8 @@ export function AppProvider({ children }) {
     t,
     voiceAutoAnnounce,
     setVoiceAutoAnnounce,
+    workerProfile,
+    setWorkerProfile,
     speakCurrentResult,
     stopSpeaking,
     isBrowserOnline,

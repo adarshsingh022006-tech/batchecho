@@ -10,6 +10,7 @@ import {
   ExternalLink,
   GitCompare,
   Info,
+  Printer,
   Volume2,
   VolumeX,
   XCircle,
@@ -28,6 +29,7 @@ export default function VerificationResultPage() {
     stopSpeaking,
     runVerification,
     refreshLocalState,
+    workerProfile,
   } = useApp();
 
   const [shelfLocation, setShelfLocation] = useState('A1');
@@ -81,21 +83,63 @@ export default function VerificationResultPage() {
 
   const nextStepsByOutcome = {
     MATCH: [
-      'Do NOT dispense this medicine to any patient or child.',
-      'Segregate and label all strips/vials from this batch in a Quarantine bin immediately.',
-      'Record the shelf location below so future audits track the quarantined stock.',
-      'Cross-verify with CDSCO Public NSQ Portal and notify your distributor / State Drug Inspector.',
+      t('nextStepMatch1'),
+      t('nextStepMatch2'),
+      t('nextStepMatch3'),
+      t('nextStepMatch4'),
     ],
     NEAR_MATCH: [
-      'Hold dispensing until you physically verify every distinguishing character (0 vs O, 1 vs I/L, 5 vs S).',
-      'Compare Product Name, Manufacturer, and Expiry Date on the pack against the candidate record(s) below.',
-      'Click "Confirm & Check" if the physical characters match an alerted batch.',
+      t('nextStepNear1'),
+      t('nextStepNear2'),
+      t('nextStepNear3'),
     ],
     NOT_LISTED: [
-      'Remember: NOT LISTED does NOT mean the medicine is safe, genuine, or CDSCO-approved.',
-      'Check physical quality (unbroken seal, no particulate matter/cloudiness in vials, valid expiry).',
-      'Save the batch to Pharmacy Shelf Monitor so future monthly delta syncs auto-recheck it.',
+      t('nextStepNotListed1'),
+      t('nextStepNotListed2'),
+      t('nextStepNotListed3'),
     ],
+  };
+
+  const handlePrintQuarantineTag = () => {
+    const rec = primaryRecord || {};
+    const win = window.open('', '_blank', 'width=520,height=640');
+    if (!win) return;
+    const esc = (s) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    win.document.write(`
+      <!doctype html>
+      <html>
+      <head><title>Quarantine Tag - ${esc(lastResult.input?.batchNumber)}</title>
+      <style>
+        body { font-family: Arial, sans-serif; padding: 24px; color: #0f172a; }
+        .tag { border: 4px solid #dc2626; border-radius: 10px; padding: 20px; }
+        .hdr { background: #dc2626; color: #fff; padding: 10px 14px; font-weight: 800; font-size: 18px; margin: -20px -20px 16px -20px; }
+        .row { margin: 8px 0; font-size: 14px; }
+        .mono { font-family: monospace; font-size: 18px; font-weight: 800; }
+        .foot { margin-top: 16px; padding-top: 10px; border-top: 1px dashed #94a3b8; font-size: 12px; color: #475569; }
+      </style></head>
+      <body>
+        <div class="tag">
+          <div class="hdr">DO NOT DISPENSE — QUARANTINE STOCK</div>
+          <div class="row"><strong>Batch No.:</strong> <span class="mono">${esc(lastResult.input?.batchNumber)}</span></div>
+          <div class="row"><strong>Medicine:</strong> ${esc(rec.medicineName || lastResult.input?.medicineName || 'N/A')}</div>
+          <div class="row"><strong>Manufacturer:</strong> ${esc(rec.manufacturer || 'N/A')}</div>
+          <div class="row"><strong>NSQ Reason:</strong> ${esc(rec.reasonForFailure || 'See CDSCO Alert')}</div>
+          <div class="row"><strong>Shelf Location:</strong> ${esc(shelfLocation)}</div>
+          <div class="row"><strong>Source:</strong> ${esc(rec.sourceDocument || 'CDSCO NSQ Ledger')}</div>
+          <div class="foot">
+            Flagged by: ${esc(workerProfile.workerId)} (${esc(workerProfile.role)} — ${esc(workerProfile.facilityName)})<br/>
+            Checked: ${esc(new Date(lastResult.checkedAt).toLocaleString())} · Dataset v${esc(lastResult.datasetVersion)}
+          </div>
+        </div>
+        <script>window.onload = () => window.print();</script>
+      </body>
+      </html>
+    `);
+    win.document.close();
   };
 
   const handleSaveToShelf = async (e) => {
@@ -137,7 +181,17 @@ export default function VerificationResultPage() {
           <span>Back</span>
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {outcome === 'MATCH' && (
+            <button
+              type="button"
+              onClick={handlePrintQuarantineTag}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold"
+            >
+              <Printer className="w-4 h-4" />
+              <span>{t('printQuarantineTag')}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => speakCurrentResult(lastResult)}
@@ -216,7 +270,7 @@ export default function VerificationResultPage() {
       <section className="rounded-xl bg-white border border-slate-200 p-5 space-y-2.5">
         <div className="flex items-center gap-2 font-semibold text-slate-900 text-sm">
           <ClipboardCheck className="w-4 h-4 text-teal-600" />
-          <span>Recommended Next Steps (Pharmacist / ASHA)</span>
+          <span>{t('nextStepsTitle')}</span>
         </div>
         <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-5">
           {(nextStepsByOutcome[outcome] || []).map((step, i) => (
