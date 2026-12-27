@@ -190,6 +190,7 @@ export function preprocessImageCanvas(
 
 /**
  * Generates a synthetic medicine packaging canvas image for camera-free OCR testing.
+ * Supports optional realistic stress effects: glare, subtle camera blur, and dot-matrix print.
  */
 export function createSamplePackagingImage({
   medicineName = 'CALXIA-500 (Calcium Carbonate + Vit D3 Tablets IP)',
@@ -197,14 +198,19 @@ export function createSamplePackagingImage({
   mfgDate = '12/2024',
   expiryDate = '11/2026',
   manufacturer = 'Mfg. by: M/s. Gidsha Pharmaceuticals, Gujarat',
+  stressEffects = false,
 } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = 920;
   canvas.height = 460;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = stressEffects ? '#E2E8F0' : '#FFFFFF';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (stressEffects) {
+    ctx.filter = 'blur(0.9px)';
+  }
 
   ctx.strokeStyle = '#0F172A';
   ctx.lineWidth = 6;
@@ -216,11 +222,15 @@ export function createSamplePackagingImage({
   ctx.font = 'bold 28px Arial, sans-serif';
   ctx.fillText(medicineName, 44, 68);
 
-  ctx.fillStyle = '#0F172A';
-  ctx.font = 'bold 34px monospace';
-  ctx.fillText(`Batch No.: ${batchNumber}`, 44, 165);
+  // Dot-matrix look uses spaced monospace characters with slight stipple opacity
+  ctx.fillStyle = stressEffects ? '#1E293B' : '#0F172A';
+  ctx.font = stressEffects ? 'bold 32px "Courier New", monospace' : 'bold 34px monospace';
+  const batchLine = stressEffects
+    ? `Batch No.: ${batchNumber.split('').join(' ')}`
+    : `Batch No.: ${batchNumber}`;
+  ctx.fillText(batchLine, 44, 165);
 
-  ctx.font = '28px monospace';
+  ctx.font = stressEffects ? '26px "Courier New", monospace' : '28px monospace';
   ctx.fillText(`Mfg. Date: ${mfgDate}`, 44, 230);
   ctx.fillText(`Exp. Date: ${expiryDate}`, 460, 230);
 
@@ -228,9 +238,27 @@ export function createSamplePackagingImage({
   ctx.fillStyle = '#1E293B';
   ctx.fillText(manufacturer, 44, 305);
 
+  if (stressEffects) {
+    ctx.filter = 'none';
+    // Diagonal metallic foil glare reflection streak
+    const glare = ctx.createLinearGradient(120, 40, 760, 400);
+    glare.addColorStop(0, 'rgba(255,255,255,0)');
+    glare.addColorStop(0.45, 'rgba(255,255,255,0.58)');
+    glare.addColorStop(0.55, 'rgba(255,255,255,0.68)');
+    glare.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glare;
+    ctx.fillRect(20, 20, 880, 420);
+  }
+
   ctx.font = '18px Arial, sans-serif';
   ctx.fillStyle = '#475569';
-  ctx.fillText('SAMPLE GENERATED LABEL FOR OCR TESTING', 44, 395);
+  ctx.fillText(
+    stressEffects
+      ? 'SYNTHETIC GLARE + BLUR + DOT-MATRIX STRESS LABEL'
+      : 'SAMPLE GENERATED LABEL FOR OCR TESTING',
+    44,
+    395
+  );
 
   return canvas.toDataURL('image/png');
 }

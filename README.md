@@ -114,3 +114,29 @@ Printable demo medicine strips for camera testing are also included at:
 npm test
 ```
 This runs `8` backend tests and `8` frontend offline/OCR/PDF tests.
+
+---
+
+## Data Sources, Synthetic Generation & Limitations
+
+### 1. Real Public Data Source
+- **Source:** Official **CDSCO Not of Standard Quality (NSQ)** public drug alert reports for **May 2025** ([cdscoonline.gov.in/CDSCO/viewPublicNSQDrug](https://cdscoonline.gov.in/CDSCO/viewPublicNSQDrug)).
+- **Authentic Seeded Batches (9 records, `isDemoData: false`):**
+  - `GTL1317`, `GTL1295`, `GTL1316` — *CALXIA-500* (Gidsha Pharmaceuticals, CDL Kolkata)
+  - `AA013026`, `AA013047` — *Pantoprazole for Injection BP 40 mg* (ANG Lifesciences, CDL Kolkata)
+  - `T-2916` — *Sitajack-M* (Jackson Laboratories, CDL Kolkata)
+  - `N400726` — *Dexona Injection IP* (Zydus Healthcare, CDL Kolkata)
+  - `111` — *WA-PLEX Vitamin B Complex Injection* (Weismanna Health Care, CDL Kolkata)
+  - `PSB-B00225` — *Gutwell Suspension* (Prosafe Biologicals, State Lab Telangana)
+
+### 2. Synthetic Data (`DEMO DATA`) & How It Was Generated
+- **Synthetic Alert Records (`isDemoData: true`):** `DEMO-AMX802`, `DEMO-SYR104`, `DEMO-CEF209`, and the simulated delta update `DEMO-PCM405` are clearly tagged as **`DEMO DATA`** in the UI and database so judges can test near-matches and post-sync shelf rechecks without inventing fake official CDSCO alerts.
+- **Synthetic Pack Images:** Generated locally using HTML5 Canvas (`createSamplePackagingImage` in `client/src/utils/ocrParser.js` and printable sheets in `client/public/demo-samples/print-demo-strips.html`), including a **Glare + Blur + Dot-Matrix** stress test mode to simulate real shiny blister packaging.
+- **No Personal or Payment Data:** The app stores zero real patient records or payment details; Worker IDs (e.g., `PHARM-01`) are local counter labels.
+
+### 3. Known Limitations
+- **Initial Dataset Scope:** Pre-seeded with 1 month of authentic CDSCO NSQ records (May 2025); additional monthly PDF/CSV files are loaded via the Admin Importer (`/admin`).
+- **Scanned PDF Accuracy:** Digital CDSCO PDFs parse cleanly via PDF.js coordinate row grouping; image-only scanned PDFs fall back to Tesseract OCR (up to 3 pages per upload) and still require admin validation before publishing.
+- **Benchmark Dataset Size:** The `/benchmark` Miss-Rate vs. False-Alarm Rate table evaluates 12 curated clean, OCR-confused, and conflicting-product test cases rather than a large corpus of curved physical foil photographs.
+- **Cloud Persistence on Vercel:** Local development saves to MongoDB (`127.0.0.1:27017`); the Vercel deployment uses `/tmp` fallback unless a MongoDB Atlas `MONGODB_URI` is set in Vercel environment variables.
+

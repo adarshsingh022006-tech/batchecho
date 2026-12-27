@@ -448,6 +448,23 @@ export default function ScanMedicinePage() {
               >
                 Test Ambiguous O/0 Read (N4OO726)
               </button>
+              <button
+                type="button"
+                disabled={ocrRunning}
+                onClick={() =>
+                  handleSampleImage({
+                    medicineName: 'CALXIA-500 (Foil Strip)',
+                    batchNumber: 'GTL1317',
+                    mfgDate: '12/2024',
+                    expiryDate: '11/2026',
+                    manufacturer: 'Mfg. by: M/s. Gidsha Pharmaceuticals',
+                    stressEffects: true,
+                  })
+                }
+                className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-xs font-medium"
+              >
+                Test Glare + Blur + Dot-Matrix (GTL1317)
+              </button>
             </div>
           </div>
 
