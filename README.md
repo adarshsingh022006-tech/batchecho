@@ -1,112 +1,116 @@
-# BatchEcho — Last-Mile Recall: Offline Batch Check for Substandard Medicines
+# BatchEcho
 
-**Team:** Chulbule Coders  
-**Hackathon:** INCURSION 2027 · Track 3 – Final Hour (Health) · Problem Code: `FH-2`
+**Offline Medicine Batch Checker for Substandard & Recalled Medicines**  
+**Team:** Chulbule Coders · **Hackathon:** INCURSION 2027 (Track 3 – Health · FH-2)
 
-BatchEcho helps pharmacists, rural clinics, and community health workers verify medicine batch numbers against officially published **CDSCO Not of Standard Quality (NSQ)** alerts — even in complete airplane mode after initial synchronization.
-
----
-
-## Core Capabilities
-
-1. **Genuine Offline PWA + IndexedDB**
-   - Workbox Service Worker caches the full React interface, PDF.js worker, and Tesseract.js worker/WASM files.
-   - Official alert datasets sync into IndexedDB (`batchecho-offline-db`) with version number, publish timestamp, and last sync date.
-   - Warns when the local dataset is missing or older than the configured threshold, and refuses to pretend new alerts can be downloaded offline.
-
-2. **Three-Tier Deterministic Verification Engine**
-   - **MATCH:** Exact batch match against synced CDSCO NSQ alerts.
-   - **NEAR MATCH:** Weighted OCR-confusion matching (`0/O`, `1/I/L`, `5/S`, `8/B`, `2/Z`, `6/G`), edit distance, partial overlaps, or uncertain `?`/`*` characters.
-   - **NOT LISTED:** No match found in the locally synced snapshot — explicitly accompanied by the warning that **NOT LISTED never means the medicine is safe, genuine, or approved**.
-
-3. **Medicine Packaging OCR Scanner (Tesseract.js)**
-   - Live rear-camera capture, image upload, and a built-in synthetic label generator for camera-free testing.
-   - Extracts Batch Number, Medicine Name, Manufacturer, and Expiry Date, flags low-confidence tokens, and never auto-guesses uncertain digits.
-
-4. **Pharmacy Shelf Monitor & Post-Sync Recheck**
-   - Save stock batches tagged to shelf locations (`A1`, `B2`, `C3`).
-   - Whenever new alerts sync, every saved shelf batch is automatically rechecked and potentially affected shelves are highlighted.
-   - Export downloadable CSV recall reports.
-
-5. **Multilingual UI & Voice Assistance**
-   - Full UI and Browser Speech Synthesis (`speechSynthesis`) announcements in **English**, **Hindi (हिन्दी)**, and **Marathi (मराठी)**.
-
-6. **Admin Panel & Dataset Governance**
-   - Import future monthly CDSCO alerts via **PDF (client-side PDF.js)**, **CSV**, or **JSON**.
-   - Validates missing fields (`manufacturer`, `sourceDocument`, etc.), tracks dataset version history, and preserves original CDSCO source references.
-   - Any synthetic test records (e.g., `DEMO-AMX802`, `DEMO-PCM405`) are strictly labeled **`DEMO DATA`**.
+- **Live Website:** https://batchecho.vercel.app  
+- **GitHub Repo:** https://github.com/adarshsingh022006-tech/batchecho  
 
 ---
 
-## Tech Stack
+## What Does BatchEcho Do?
 
-- **Frontend:** React 18, Vite, Tailwind CSS v4, `vite-plugin-pwa`, IndexedDB (`idb`), `tesseract.js`, `pdfjs-dist`, Browser Speech Synthesis API
-- **Backend:** Node.js, Express.js, Mongoose (MongoDB) with automatic local JSON-backed fallback (`server/data/store.json`) when MongoDB is not running
-- **Initial Reference Dataset:** Authentic May 2025 CDSCO NSQ alerts (`GTL1317`, `GTL1295`, `GTL1316`, `AA013026`, `AA013047`, `T-2916`, `N400726`, `111`, `PSB-B00225`) + clearly labeled `DEMO DATA` test records.
+Every month, **CDSCO** (India's drug regulator) publishes lists of medicines that failed quality tests (**NSQ — Not of Standard Quality**).  
+Rural pharmacists and ASHA health workers cannot open big PDF files at the counter, and many clinics have weak or no internet.
+
+**BatchEcho** solves this simply:
+1. **Sync once when online:** Download the latest CDSCO alert list onto your phone or laptop (`IndexedDB`).
+2. **Check anytime offline:** Even in **airplane mode**, scan a medicine strip with the camera or type the batch number.
+3. **Clear 3-way answer in seconds:**
+   - **MATCH (Red):** Exact match with an alert list. Do not give to patients. Quarantine it.
+   - **NEAR MATCH (Yellow):** Similar code or unclear OCR letters (like `0` vs `O`, `1` vs `I`). Check the pack carefully.
+   - **NOT LISTED (Grey):** Not found in your saved alert list. *(Note: Not Listed never means the medicine is 100% safe or approved.)*
+4. **Track your shelves:** Save medicines with shelf names (`A1`, `B2`, `C3`). When you sync new alerts next month, BatchEcho checks all your shelves automatically and lets you download a CSV report.
+5. **Works in 3 languages + voice:** English, Hindi (हिन्दी), and Marathi (मराठी) text and voice alerts.
 
 ---
 
-## Environment Variables
+## Main Features
 
-### Backend (`server/.env`)
-Copy `server/.env.example` to `server/.env`:
+- **Real Offline PWA:** Full app and OCR engine (`Tesseract.js` + `eng.traineddata.gz`) are cached on your device so it opens and scans without internet.
+- **Camera & Photo Scanner:** Reads batch number, medicine name, manufacturer, and expiry date. Highlights `BATCH` and `EXP` boxes on the image and never guesses unclear digits.
+- **Smart Verification Comparison (`/benchmark`):** Compares simple **Read-then-Fuzzy** matching against **Closed-Set Multi-Field** matching (Batch + Medicine + Manufacturer + Expiry together) and shows **Miss Rate** and **False-Alarm Rate**.
+- **Monthly Delta Updates:** After the first sync, future syncs download only new changes instead of the whole list.
+- **Admin Importer (`/admin`):** Upload future monthly CDSCO **PDF** (via `PDF.js`), **CSV**, or **JSON** files, check missing fields, and track dataset versions.
+- **Authentic Reference Data:** Starts with real **May 2025 CDSCO NSQ** records (such as `GTL1317`, `AA013026`, `T-2916`, `N400726`, `111`, `PSB-B00225`). Any test entries are clearly marked as **`DEMO DATA`**.
+
+---
+
+## Built With
+
+- **Frontend:** React, Vite, Tailwind CSS, IndexedDB (`idb`), `Tesseract.js`, `PDF.js`, `vite-plugin-pwa`, Web Speech API
+- **Backend:** Node.js, Express.js, MongoDB (`Mongoose`) with automatic local JSON fallback if MongoDB is not running
+
+---
+
+## How to Run on Your Computer
+
+You need **Node.js (v20 or newer)** installed.
+
+```bash
+# 1. Go to the project folder
+cd batchecho
+
+# 2. Install all packages (root, server, and client)
+npm run install:all
+
+# 3. (Optional) Copy environment files
+#    server/.env.example -> server/.env
+#    client/.env.example -> client/.env
+
+# 4. Seed the database (uses MongoDB if running, or local JSON file)
+npm run seed
+
+# 5. Start both backend (5001) and frontend (5173)
+npm run dev
+```
+
+Open **http://localhost:5173** in your browser.
+
+### Environment Variables
+
+**`server/.env`**
 ```env
 PORT=5001
 MONGODB_URI=mongodb://127.0.0.1:27017/batchecho
 CLIENT_ORIGIN=http://localhost:5173
-ADMIN_API_KEY=batchecho-admin-2027
 ```
 
-### Frontend (`client/.env`)
-Copy `client/.env.example` to `client/.env`:
+**`client/.env`**
 ```env
 VITE_API_BASE_URL=http://localhost:5001/api
 ```
 
 ---
 
-## Setup & Run Instructions
+## How to Test Offline Mode
 
-```bash
-# 1. Install dependencies (root, server, client)
-npm run install:all
-
-# 2. (Optional) Seed MongoDB if MongoDB is running
-npm run seed
-
-# 3. Start backend (port 5001) and frontend (port 5173) together
-npm run dev
-```
-
-Open **http://localhost:5173** in your browser.
-
-### Testing True Offline PWA Mode
-For full Service Worker caching & offline reload testing:
+To test full airplane-mode reload (Service Worker):
 ```bash
 npm run build
 npm run start
 ```
-Open **http://localhost:4173**, click **Sync Alerts**, then enable **Offline** in Chrome DevTools (Network tab) or toggle **Simulate Airplane / Offline Mode** in BatchEcho, reload the page, and verify batches offline.
+1. Open **http://localhost:4173**
+2. Click **Sync Alerts** once while online.
+3. Turn on **Offline** in Chrome DevTools (`Network -> Offline`) or use the **Online/Offline** toggle in the top bar.
+4. Reload the page and check batches — verification still works without internet.
 
 ---
 
-## Automated Tests
+## Quick Test Batches
+
+- **Exact Match (Real May 2025):** `GTL1317` (CALXIA-500) or `N400726` (Dexona)
+- **Near Match (OCR Mistake):** `AA013O26` (letter `O` instead of `0`) or `GTL13?7`
+- **Not Listed Test:** `SAFE99412`
+
+Printable demo medicine strips for camera testing are also included at:  
+`http://localhost:5173/demo-samples/print-demo-strips.html`
+
+---
+
+## Run Automated Tests
 
 ```bash
 npm test
 ```
-Runs both:
-- `server/tests/api.test.js` (matching engine, sync API, admin import validation, incremental update verification)
-- `client/tests/offlineEngine.test.js` (client offline matching, OCR parser, CSV parser, EN/HI/MR translations)
-
----
-
-## Manual End-to-End Test Checklist
-
-1. **Missing Dataset Error:** Open Settings -> *Clear Local Alert Dataset*, then run a verification to confirm the missing-dataset guard triggers.
-2. **Initial Sync:** Click **Sync Alerts** in the header to cache May 2025 CDSCO NSQ records into IndexedDB.
-3. **Exact Match:** Verify `GTL1317` (Calxia-500) -> confirms red **MATCH** with CDL Kolkata May 2025 source.
-4. **Near Match / OCR Confusion:** Verify `AA013O26` (letter `O` instead of `0`) or `GTL13?7` -> confirms amber **NEAR MATCH** showing distinguishing positions.
-5. **Unlisted Batch:** Verify `SAFE-99412` -> confirms **NOT LISTED** with explicit safety disclaimer.
-6. **OCR Scanner:** Open **Scan Medicine**, click *Test Official May 2025 Strip (GTL1317)* or upload/capture a strip photo, edit fields if needed, and verify.
-7. **Post-Sync Shelf Recheck:** Add batch `DEMO-PCM405` on Shelf `B2` in **Shelf Monitor** (initially `NOT_LISTED`). Open **Admin Panel**, click *Publish Demo Sync Update (DEMO-PCM405)*, then click **Sync Alerts** — Shelf `B2` automatically flips to `MATCH` and exports in CSV.
+This runs `8` backend tests and `8` frontend offline/OCR/PDF tests.
