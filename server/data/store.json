@@ -1,7 +1,7 @@
 {
   "alerts": [
     {
-      "_id": "2941d7d4-36c6-454a-a87a-b6aaa4ff0b97",
+      "_id": "d3d9f92f-2fd7-41af-b3e2-9153403fddcc",
       "batchNumber": "GTL1317",
       "medicineName": "Calcium Carbonate 500 mg + Vitamin D3 250 IU Tablets IP (CALXIA-500)",
       "genericName": "Calcium Carbonate + Cholecalciferol (Vitamin D3)",
@@ -21,10 +21,10 @@
       "validationStatus": "valid",
       "missingFields": [],
       "createdAt": "2025-05-31T12:00:00.000Z",
-      "updatedAt": "2026-12-27T06:52:28.046Z"
+      "updatedAt": "2026-12-27T07:07:05.648Z"
     },
     {
-      "_id": "da8b551d-ede3-4fc7-9e19-adf0746fd310",
+      "_id": "84f702a3-6e16-4d5f-97f9-af0511778715",
       "batchNumber": "GTL1295",
       "medicineName": "Calcium Carbonate 500 mg + Vitamin D3 250 IU Tablets IP (CALXIA-500)",
       "genericName": "Calcium Carbonate + Cholecalciferol (Vitamin D3)",
@@ -44,10 +44,10 @@
       "validationStatus": "valid",
       "missingFields": [],
       "createdAt": "2025-05-31T12:00:00.000Z",
-      "updatedAt": "2026-12-27T06:52:28.046Z"
+      "updatedAt": "2026-12-27T07:07:05.648Z"
     },
     {
-      "_id": "e60cd80c-d41b-4c26-9a88-c49d392eb4ab",
+      "_id": "b827a4f2-bb53-48b4-8644-db8bb1eeafd2",
       "batchNumber": "GTL1316",
       "medicineName": "Calcium Carbonate 500 mg + Vitamin D3 250 IU Tablets IP (CALXIA-500)",
       "genericName": "Calcium Carbonate + Cholecalciferol (Vitamin D3)",
@@ -67,10 +67,10 @@
       "validationStatus": "valid",
       "missingFields": [],
       "createdAt": "2025-05-31T12:00:00.000Z",
-      "updatedAt": "2026-12-27T06:52:28.046Z"
+      "updatedAt": "2026-12-27T07:07:05.648Z"
     },
     {
-      "_id": "b64ceaca-1a19-4dff-86f7-dad6ee34eb23",
+      "_id": "1ce8a3bc-052d-4068-bdfe-aa216e6f06d3",
       "batchNumber": "AA013026",
       "medicineName": "Pantoprazole for Injection BP 40 mg",
       "genericName": "Pantoprazole Sodium",
@@ -90,10 +90,10 @@
       "validationStatus": "valid",
       "missingFields": [],
       "createdAt": "2025-05-31T12:00:00.000Z",
-      "updatedAt": "2026-12-27T06:52:28.046Z"
+      "updatedAt": "2026-12-27T07:07:05.648Z"
     },
     {
-      "_id": "8d85cd99-9577-4f8f-a273-bc0cd6fc5d3d",
+      "_id": "c45a0dbb-6869-4430-a1df-338f3a7c3ca3",
       "batchNumber": "AA013047",
       "medicineName": "Pantoprazole for Injection BP 40 mg",
       "genericName": "Pantoprazole Sodium",
@@ -113,10 +113,10 @@
       "validationStatus": "valid",
       "missingFields": [],
       "createdAt": "2025-05-31T12:00:00.000Z",
-      "updatedAt": "2026-12-27T06:52:28.046Z"
+      "updatedAt": "2026-12-27T07:07:05.648Z"
     },
     {
-      "_id": "fdbd179a-24fd-444c-b590-0e945f032ddd",
+      "_id": "e27a5e0d-4f4e-4902-8fca-0c57dabb8d61",
       "batchNumber": "T-2916",
       "medicineName": "Sitagliptin & Metformin Tablets 50 mg + 1000 mg (Sitajack-M)",
       "genericName": "Sitagliptin Phosphate + Metformin Hydrochloride",
@@ -136,10 +136,10 @@
       "validationStatus": "valid",
       "missingFields": [],
       "createdAt": "2025-05-31T12:00:00.000Z",
-      "updatedAt": "2026-12-27T06:52:28.046Z"
+      "updatedAt": "2026-12-27T07:07:05.648Z"
     },
     {
-      "_id": "92ed7daa-75c8-4a4d-8ccb-be27af45b655",
+      "_id": "007d5c80-4a91-486e-8721-3208e3ed9647",
       "batchNumber": "N400726",
       "medicineName": "Dexamethasone Sodium Phosphate Injection IP (Dexona)",
       "genericName": "Dexamethasone Sodium Phosphate",
@@ -159,10 +159,10 @@
       "validationStatus": "valid",
       "missingFields": [],
       "createdAt": "2025-05-31T12:00:00.000Z",
-      "updatedAt": "2026-12-27T06:52:28.046Z"
+      "updatedAt": "2026-12-27T07:07:05.648Z"
     },
     {
-      "_id": "2f9c1608-c36f-41cb-901f-0fa627d22eb5",
+      "_id": "a63b106e-7bea-4110-95df-5d85aad65a20",
       "batchNumber": "111",
       "medicineName": "Vitamin B Complex Injection 30 ml (WA-PLEX)",
       "genericName": "Vitamin B Complex",
@@ -182,10 +182,10 @@
       "validationStatus": "valid",
       "missingFields": [],
       "createdAt": "2025-05-31T12:00:00.000Z",
-      "updatedAt": "2026-12-27T06:52:28.046Z"
+      "updatedAt": "2026-12-27T07:07:05.648Z"
     },
     {
-      "_id": "45355494-a382-468e-9c3c-34760a482850",
+      "_id": "b7ed5ad4-f62d-473e-8f8b-66800e42e362",
       "batchNumber": "PSB-B00225",
       "medicineName": "Gutwell Suspension (Bacillus clausii 2 billion spores/5 ml)",
       "genericName": "Bacillus clausii Spores Suspension",
@@ -205,10 +205,10 @@
       "validationStatus": "valid",
       "missingFields": [],
       "createdAt": "2025-05-31T12:00:00.000Z",
-      "updatedAt": "2026-12-27T06:52:28.046Z"
+      "updatedAt": "2026-12-27T07:07:05.648Z"
     },
     {
-      "_id": "33846408-82b8-46bb-bd02-6968191f272b",
+      "_id": "5a86b074-5585-4399-b475-ea35011a0ad8",
       "batchNumber": "DEMO-AMX802",
       "medicineName": "DEMO DATA: Amoxicillin & Clavulanate Potassium Oral Suspension IP",
       "genericName": "Amoxicillin + Clavulanic Acid",
@@ -228,21 +228,67 @@
       "validationStatus": "valid",
       "missingFields": [],
       "createdAt": "2025-05-31T12:00:00.000Z",
-      "updatedAt": "2026-12-27T06:52:28.046Z"
+      "updatedAt": "2026-12-27T07:07:05.648Z"
+    },
+    {
+      "_id": "44d18f0c-55d3-4286-ba8d-837604ab16f0",
+      "batchNumber": "DEMO-SYR104",
+      "medicineName": "DEMO DATA: Paediatric Cough Syrup (Dextromethorphan + CPM)",
+      "genericName": "Dextromethorphan Hydrobromide + Chlorpheniramine",
+      "manufacturer": "DEMO DATA — Synthetic Syrup Formulations Pvt. Ltd.",
+      "mfgDate": "01/2025",
+      "expiryDate": "12/2026",
+      "reasonForFailure": "DEMO DATA — Synthetic test entry for Cough Syrup shelf recall scenario",
+      "testingLab": "DEMO DATA — State Lab Test",
+      "alertMonth": "May 2025 (DEMO)",
+      "alertCategory": "DEMO DATA",
+      "sourceDocument": "DEMO DATA — Synthetic Test Record (Not an official CDSCO alert)",
+      "sourceUrl": "",
+      "sourceReference": "DEMO DATA — Cough Syrup Shelf Scenario",
+      "isDemoData": true,
+      "datasetVersion": "2025.05.1",
+      "normalizedBatch": "DEMOSYR104",
+      "validationStatus": "valid",
+      "missingFields": [],
+      "createdAt": "2025-05-31T12:00:00.000Z",
+      "updatedAt": "2026-12-27T07:07:05.648Z"
+    },
+    {
+      "_id": "89c3b2dc-4e40-465f-b5a3-1ab737ca4b7e",
+      "batchNumber": "DEMO-CEF209",
+      "medicineName": "DEMO DATA: Cefixime Oral Suspension IP 50 mg/5 ml",
+      "genericName": "Cefixime Trihydrate",
+      "manufacturer": "DEMO DATA — Synthetic Biopharma Ltd.",
+      "mfgDate": "02/2025",
+      "expiryDate": "01/2027",
+      "reasonForFailure": "DEMO DATA — Synthetic test entry (Assay & Particulate Matter)",
+      "testingLab": "DEMO DATA — Central Lab Test",
+      "alertMonth": "May 2025 (DEMO)",
+      "alertCategory": "DEMO DATA",
+      "sourceDocument": "DEMO DATA — Synthetic Test Record (Not an official CDSCO alert)",
+      "sourceUrl": "",
+      "sourceReference": "DEMO DATA — Antibiotic Suspension Demo",
+      "isDemoData": true,
+      "datasetVersion": "2025.05.1",
+      "normalizedBatch": "DEMOCEF209",
+      "validationStatus": "valid",
+      "missingFields": [],
+      "createdAt": "2025-05-31T12:00:00.000Z",
+      "updatedAt": "2026-12-27T07:07:05.648Z"
     }
   ],
   "versions": [
     {
-      "_id": "5ef68579-556b-432a-95af-56f61ef3ba4f",
+      "_id": "11a243c6-c5d3-4cc0-822a-6ce40d444474",
       "version": "2025.05.1",
       "publishedAt": "2025-05-31T12:00:00.000Z",
-      "recordCount": 10,
-      "addedCount": 10,
+      "recordCount": 12,
+      "addedCount": 12,
       "sourceSummary": "CDSCO Monthly NSQ Alert – May 2025 (Central & State Labs) + 1 labeled DEMO DATA test record",
       "changelog": "Initial May 2025 CDSCO NSQ reference dataset seeded for offline synchronization.",
       "importedBy": "system-seed",
       "includesDemoData": true,
-      "createdAt": "2026-12-27T06:52:28.046Z"
+      "createdAt": "2026-12-27T07:07:05.648Z"
     }
   ],
   "shelfBatches": [],

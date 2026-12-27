@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BatchEcho — Printable & Downloadable Demo Medicine Strips</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #f1f5f9;
+        color: #0f172a;
+        margin: 0;
+        padding: 24px;
+      }
+      .toolbar {
+        max-width: 980px;
+        margin: 0 auto 20px auto;
+        background: #0f172a;
+        color: #fff;
+        padding: 16px 20px;
+        border-radius: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .toolbar h1 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .toolbar p {
+        margin: 4px 0 0 0;
+        font-size: 12px;
+        color: #cbd5e1;
+      }
+      .btn {
+        border: none;
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-teal {
+        background: #0d9488;
+        color: #fff;
+      }
+      .btn-dark {
+        background: #1e293b;
+        color: #fff;
+        border: 1px solid #334155;
+      }
+      .grid {
+        max-width: 980px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+        gap: 20px;
+      }
+      .card-wrap {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      }
+      .card-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        font-size: 12px;
+      }
+      .badge {
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 11px;
+      }
+      .badge-red {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge-amber {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .badge-slate {
+        background: #e2e8f0;
+        color: #1e293b;
+      }
+      .strip {
+        border: 3px solid #0f172a;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        overflow: hidden;
+      }
+      .strip-head {
+        background: #0f172a;
+        color: #fff;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .strip-head.teal {
+        background: #0d9488;
+      }
+      .strip-head.blue {
+        background: #1d4ed8;
+      }
+      .strip-brand {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+      }
+      .strip-rx {
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        padding: 2px 7px;
+        border-radius: 4px;
+      }
+      .strip-body {
+        padding: 14px 16px;
+        space-y: 8px;
+      }
+      .generic {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 10px;
+      }
+      .batch-box {
+        border: 2px dashed #475569;
+        background: #ffffff;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-family: 'Consolas', 'Courier New', monospace;
+        font-size: 16px;
+        line-height: 1.55;
+        color: #000000;
+      }
+      .batch-main {
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .mfg {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #1e293b;
+        font-weight: 600;
+      }
+      .warn-box {
+        margin-top: 8px;
+        border: 1.5px solid #dc2626;
+        color: #991b1b;
+        padding: 5px 8px;
+        font-size: 10px;
+        font-weight: 700;
+        border-radius: 4px;
+      }
+      .actions {
+        margin-top: 10px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      @media print {
+        body {
+          background: #fff;
+          padding: 0;
+        }
+        .toolbar,
+        .card-meta,
+        .actions {
+          display: none !important;
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+        }
+        .card-wrap {
+          border: none;
+          box-shadow: none;
+          padding: 4px;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div>
+        <h1>BatchEcho — Printable & OCR-Ready Demo Medicine Packs</h1>
+        <p>
+          Print this page (Ctrl+P) to scan with your camera in the demo video, or download any label as a PNG
+          to upload on /scan.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button class="btn btn-teal" onclick="window.print()">Print / Save PDF (Ctrl+P)</button>
+        <a class="btn btn-dark" href="/scan" style="text-decoration: none">Back to Scanner</a>
+      </div>
+    </div>
+
+    <div class="grid" id="cards"></div>
+
+    <script>
+      const STRIPS = [
+        {
+          id: 'calxia-gtl1317',
+          badge: 'CDSCO May 2025 MATCH',
+          badgeClass: 'badge-red',
+          headClass: '',
+          brand: 'CALXIA-500',
+          rx: 'OTC / IP',
+          generic: 'Calcium Carbonate 500 mg + Vitamin D3 250 IU Tablets IP',
+          batch: 'GTL1317',
+          mfgDate: '12/2024',
+          expDate: '11/2026',
+          mfgBy: 'Mfg. by: M/s. Gidsha Pharmaceuticals, Dahod, Gujarat',
+          warn: 'Store in a cool, dry place. Keep out of reach of children.',
+        },
+        {
+          id: 'dexona-n400726',
+          badge: 'CDSCO May 2025 MATCH',
+          badgeClass: 'badge-red',
+          headClass: 'blue',
+          brand: 'DEXONA INJECTION IP',
+          rx: 'Rx Schedule H',
+          generic: 'Dexamethasone Sodium Phosphate Injection IP (4 mg/ml)',
+          batch: 'N400726',
+          mfgDate: '06/2024',
+          expDate: '11/2025',
+          mfgBy: 'Mfg. by: M/s. Zydus Healthcare Limited, Ahmedabad, Gujarat',
+          warn: 'SCHEDULE H PRESCRIPTION DRUG - CAUTION: Not to be sold by retail without prescription.',
+        },
+        {
+          id: 'pantoprazole-near-aa013o26',
+          badge: 'NEAR MATCH TEST (Letter O vs 0)',
+          badgeClass: 'badge-amber',
+          headClass: 'teal',
+          brand: 'PANTOPRAZOLE FOR INJECTION BP 40 mg',
+          rx: 'Rx IV Use',
+          generic: 'Pantoprazole Sodium Lyophilized Powder for Injection',
+          batch: 'AA013O26',
+          mfgDate: '06/2023',
+          expDate: '05/2025',
+          mfgBy: 'Mfg. by: M/s. ANG Lifesciences India Ltd.',
+          warn: 'For I.V. use only. Inspect solution clarity before administration.',
+        },
+        {
+          id: 'metformin-safe99412',
+          badge: 'NOT LISTED TEST',
+          badgeClass: 'badge-slate',
+          headClass: 'teal',
+          brand: 'METFORMIN 500 mg TABLETS IP',
+          rx: 'Rx Schedule G',
+          generic: 'Metformin Hydrochloride Prolonged-Release Tablets IP',
+          batch: 'SAFE99412',
+          mfgDate: '02/2025',
+          expDate: '09/2027',
+          mfgBy: 'Mfg. by: Generic Health Labs Pvt. Ltd.',
+          warn: 'Synthetic control label for testing NOT LISTED disclaimer.',
+        },
+      ];
+
+      function downloadPng(strip) {
+        const c = document.createElement('canvas');
+        c.width = 960;
+        c.height = 500;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(18, 18, 924, 464);
+
+        ctx.fillStyle =
+          strip.headClass === 'blue' ? '#1D4ED8' : strip.headClass === 'teal' ? '#0D9488' : '#0F172A';
+        ctx.fillRect(18, 18, 924, 84);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 30px Arial, sans-serif';
+        ctx.fillText(strip.brand, 42, 70);
+
+        ctx.fillStyle = '#1E293B';
+        ctx.font = 'bold 21px Arial, sans-serif';
+        ctx.fillText(strip.generic, 42, 140);
+
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 36px Consolas, monospace';
+        ctx.fillText(`Batch No.: ${strip.batch}`, 42, 215);
+
+        ctx.font = 'bold 28px Consolas, monospace';
+        ctx.fillText(`Mfg. Date: ${strip.mfgDate}`, 42, 275);
+        ctx.fillText(`Exp. Date: ${strip.expDate}`, 490, 275);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 22px Arial, sans-serif';
+        ctx.fillText(strip.mfgBy, 42, 345);
+
+        ctx.strokeStyle = '#DC2626';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(42, 385, 876, 56);
+        ctx.fillStyle = '#991B1B';
+        ctx.font = 'bold 17px Arial, sans-serif';
+        ctx.fillText(strip.warn, 56, 420);
+
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = `${strip.id}.png`;
+        a.click();
+      }
+
+      const container = document.getElementById('cards');
+      STRIPS.forEach((s) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'card-wrap';
+        wrap.innerHTML = `
+          <div class="card-meta">
+            <strong>${s.brand}</strong>
+            <span class="badge ${s.badgeClass}">${s.badge}</span>
+          </div>
+          <div class="strip">
+            <div class="strip-head ${s.headClass}">
+              <span class="strip-brand">${s.brand}</span>
+              <span class="strip-rx">${s.rx}</span>
+            </div>
+            <div class="strip-body">
+              <div class="generic">${s.generic}</div>
+              <div class="batch-box">
+                <div class="batch-main">Batch No.: ${s.batch}</div>
+                <div>Mfg. Date: ${s.mfgDate} &nbsp;&nbsp; Exp. Date: ${s.expDate}</div>
+              </div>
+              <div class="mfg">${s.mfgBy}</div>
+              <div class="warn-box">${s.warn}</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-teal" type="button">Download PNG (${s.id}.png)</button>
+          </div>
+        `;
+        wrap.querySelector('button').addEventListener('click', () => downloadPng(s));
+        container.appendChild(wrap);
+      });
+    </script>
+  </body>
+</html>

@@ -7,6 +7,7 @@ import {
   getMeta,
   getShelfBatches,
   getVerificationHistory,
+  loadDemoWorkspaceData,
   recheckAllShelfBatches,
   setMeta,
   syncAlertsFromServer,
@@ -152,6 +153,23 @@ export function AppProvider({ children }) {
     });
   }, [refreshLocalState]);
 
+  const handleLoadDemoWorkspace = useCallback(async () => {
+    setIsSyncing(true);
+    setSyncBanner(null);
+    try {
+      const res = await loadDemoWorkspaceData();
+      await refreshLocalState();
+      setSyncBanner({
+        type: 'success',
+        text: `Loaded Demo Workspace: ${res.totalRecords} alerts cached (v${res.datasetVersion}), ${res.demoShelvesAdded} pharmacy shelves populated (A1–D1), and 3 sample checks logged.`,
+      });
+    } catch (err) {
+      setSyncBanner({ type: 'error', text: err.message });
+    } finally {
+      setIsSyncing(false);
+    }
+  }, [refreshLocalState]);
+
   const speakCurrentResult = useCallback(
     (res = lastResult) => {
       if (!res || res.error) return;
@@ -187,6 +205,7 @@ export function AppProvider({ children }) {
     runVerification,
     handleRecheckShelves,
     handleClearLocalDataset,
+    handleLoadDemoWorkspace,
     setOutdatedThresholdDays,
     refreshLocalState,
   };

@@ -8,13 +8,14 @@ import {
   FileSearch,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Volume2,
   WifiOff,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 
 export default function LandingPage() {
-  const { datasetStatus, handleSync, isSyncing, isEffectiveOffline, t } = useApp();
+  const { datasetStatus, handleSync, handleLoadDemoWorkspace, isSyncing, isEffectiveOffline, t } = useApp();
 
   const onQuickSync = async () => {
     try {
@@ -53,6 +54,15 @@ export default function LandingPage() {
                 <span>Sync May 2025 CDSCO Dataset</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={handleLoadDemoWorkspace}
+              disabled={isSyncing || isEffectiveOffline}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-semibold text-sm transition disabled:opacity-50"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Load 1-Click Demo Data</span>
+            </button>
             <Link
               to="/scan"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition"

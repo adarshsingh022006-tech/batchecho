@@ -9,6 +9,7 @@ import {
   FileSearch,
   RefreshCw,
   ShieldAlert,
+  Sparkles,
   Wifi,
   WifiOff,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ export default function DashboardPage() {
     isEffectiveOffline,
     isSyncing,
     handleSync,
+    handleLoadDemoWorkspace,
   } = useApp();
 
   const flaggedBatches = shelfBatches.filter(
@@ -45,6 +47,15 @@ export default function DashboardPage() {
           <p className="text-sm text-slate-600">{t('dashboardSubtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={handleLoadDemoWorkspace}
+            disabled={isSyncing || isEffectiveOffline}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-semibold transition disabled:opacity-50"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Load Demo Data</span>
+          </button>
           <Link
             to="/scan"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition"

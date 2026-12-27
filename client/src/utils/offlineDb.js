@@ -336,6 +336,78 @@ export async function clearVerificationHistory() {
 }
 
 /**
+ * Populates realistic demo shelf batches and recent verification history after syncing alerts
+ * so hackathon judges see a rich, ready-to-test workspace in 1 click.
+ */
+export async function loadDemoWorkspaceData() {
+  const syncSummary = await syncAlertsFromServer({ simulatedOffline: false });
+  const db = await getDb();
+  await db.clear('shelfBatches');
+  await db.clear('history');
+
+  const demoShelves = [
+    {
+      shelfLocation: 'A1',
+      batchNumber: 'GTL1317',
+      medicineName: 'Calcium Carbonate 500 mg + Vitamin D3 Tablets IP (CALXIA-500)',
+      manufacturer: 'M/s. Gidsha Pharmaceuticals',
+      expiryDate: '11/2026',
+    },
+    {
+      shelfLocation: 'A2',
+      batchNumber: 'N400726',
+      medicineName: 'Dexamethasone Sodium Phosphate Injection IP (Dexona)',
+      manufacturer: 'M/s. Zydus Healthcare Limited',
+      expiryDate: '11/2025',
+    },
+    {
+      shelfLocation: 'B2',
+      batchNumber: 'DEMO-PCM405',
+      medicineName: 'DEMO DATA: Paracetamol Paediatric Oral Suspension IP 120 mg/5 ml',
+      manufacturer: 'DEMO DATA — Synthetic Formulations Ltd.',
+      expiryDate: '02/2027',
+    },
+    {
+      shelfLocation: 'C3',
+      batchNumber: 'AA013O26',
+      medicineName: 'Pantoprazole for Injection BP 40 mg',
+      manufacturer: 'M/s. ANG Lifesciences India Ltd.',
+      expiryDate: '05/2025',
+    },
+    {
+      shelfLocation: 'D1',
+      batchNumber: 'SAFE99412',
+      medicineName: 'Metformin Hydrochloride 500 mg Tablets IP',
+      manufacturer: 'Generic Health Labs Pvt. Ltd.',
+      expiryDate: '09/2027',
+    },
+  ];
+
+  for (const item of demoShelves) {
+    await saveShelfBatch(item);
+  }
+
+  await verifyBatchOffline(
+    { batchNumber: 'GTL1317', medicineName: 'CALXIA-500', manufacturer: 'Gidsha', expiryDate: '11/2026' },
+    'ocr'
+  );
+  await verifyBatchOffline(
+    { batchNumber: 'AA013O26', medicineName: 'Pantoprazole Injection' },
+    'manual'
+  );
+  await verifyBatchOffline(
+    { batchNumber: 'SAFE99412', medicineName: 'Metformin 500 mg' },
+    'manual'
+  );
+
+  return {
+    ...syncSummary,
+    demoShelvesAdded: demoShelves.length,
+    demoHistoryAdded: 3,
+  };
+}
+
+/**
  * Performs 100% local IndexedDB batch verification (works in airplane mode).
  */
 export async function verifyBatchOffline(query, channel = 'manual') {

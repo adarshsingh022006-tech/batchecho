@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Download,
   FileText,
   History,
   Plus,
@@ -200,6 +201,21 @@ export default function AdminPanelPage() {
     return missing;
   };
 
+  const handleDownloadSampleCsv = () => {
+    const sampleCsv = [
+      'batchNumber,medicineName,manufacturer,mfgDate,expiryDate,reasonForFailure,testingLab,alertMonth,alertCategory,sourceDocument,isDemoData',
+      'DEMO-IMPORT-01,DEMO DATA: Azithromycin Oral Suspension IP 200mg/5ml,DEMO DATA — Sample Pharma Ltd,03/2025,02/2027,DEMO DATA — Assay failure test sample,DEMO Lab,Sample CSV Import,DEMO DATA,DEMO DATA — Sample CSV for Admin Import Demo,true',
+      'DEMO-IMPORT-02,DEMO DATA: Incomplete Sample Vial,,04/2025,03/2027,DEMO DATA — Missing manufacturer & source validation demo,DEMO Lab,Sample CSV Import,DEMO DATA,,true',
+    ].join('\n');
+    const blob = new Blob([sampleCsv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'batchecho-sample-cdsco-import.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -209,6 +225,14 @@ export default function AdminPanelPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadSampleCsv}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Download Sample CSV</span>
+          </button>
           <button
             type="button"
             onClick={handleSimulateUpdate}
@@ -414,7 +438,22 @@ export default function AdminPanelPage() {
               <tbody className="divide-y divide-slate-100">
                 {stagedRecords.map((rec, i) => {
                   const missing = getMissingFields(rec);
-                  return (
+                  const handleDownloadSampleCsv = () => {
+    const sampleCsv = [
+      'batchNumber,medicineName,manufacturer,mfgDate,expiryDate,reasonForFailure,testingLab,alertMonth,alertCategory,sourceDocument,isDemoData',
+      'DEMO-IMPORT-01,DEMO DATA: Azithromycin Oral Suspension IP 200mg/5ml,DEMO DATA — Sample Pharma Ltd,03/2025,02/2027,DEMO DATA — Assay failure test sample,DEMO Lab,Sample CSV Import,DEMO DATA,DEMO DATA — Sample CSV for Admin Import Demo,true',
+      'DEMO-IMPORT-02,DEMO DATA: Incomplete Sample Vial,,04/2025,03/2027,DEMO DATA — Missing manufacturer & source validation demo,DEMO Lab,Sample CSV Import,DEMO DATA,,true',
+    ].join('\n');
+    const blob = new Blob([sampleCsv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'batchecho-sample-cdsco-import.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
                     <tr key={i}>
                       <td className="py-2 px-3 font-mono-code font-bold">{rec.batchNumber || '(missing)'}</td>
                       <td className="py-2 px-3">{rec.medicineName || '(missing)'}</td>
